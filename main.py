@@ -172,7 +172,7 @@ Ignore navigation text, ads, and boilerplate.
 
 Text:
 {chunk}
-"""     
+"""
             summary = llm.invoke(
                 [HumanMessage(content=chunk_prompt)]
             ).content
@@ -196,15 +196,6 @@ Using ONLY the above information, answer the user's question:
             "final_answer": final_answer
         }
 
-    answer = llm.invoke(
-        [HumanMessage(content=user_question)]
-    ).content
-
-    return {
-        "used_pdf": False,
-        "final_answer": answer
-    }
-
     decision_prompt = f"""
 You are deciding whether a question requires Python code execution.
 
@@ -219,6 +210,8 @@ NO_PYTHON
     decision = llm.invoke(
         [HumanMessage(content=decision_prompt)]
     ).content.strip()
+
+    print("PYTHON DECISION:", decision)
 
     if decision == "NEED_PYTHON":
         code_prompt = f"""
@@ -265,13 +258,12 @@ Its output/error was:
             "python_result": exec_result,
             "final_answer": explanation
         }
-    else:
-        answer = llm.invoke(
-            [HumanMessage(content=user_question)]
-        ).content
 
-        return {
-            "used_python": False,
-            "final_answer": answer
-        }
+    answer = llm.invoke(
+        [HumanMessage(content=user_question)]
+    ).content
 
+    return {
+        "used_python": False,
+        "final_answer": answer
+    }
